@@ -1,0 +1,17 @@
+Build the basic queue
+    An API enqueues report-generation jobs; a separate worker processes them.
+
+Add retries and backoff
+    Simulate a temporary external-service failure and retry with a delay.
+
+Make processing idempotent
+    Use a stable job or report ID and a database constraint to prevent duplicate results.
+
+Simulate crashes
+    Crash a worker after saving the report but before job completion. Observe what happens on retry.
+
+Track job status
+    Expose pending, processing, completed and failed states through an API.
+
+Investigate the dual-write problem
+    Simulate PostgreSQL succeeding while queue publication fails, then research the transactional outbox pattern.
