@@ -1,6 +1,8 @@
 import 'dotenv/config'
 import express, { Request, Response } from "express"
+import crypto from "node:crypto"
 import { reportQueue } from "./config"
+import { sortObjectKeys } from './utils'
 
 const app = express()
 
@@ -21,9 +23,15 @@ app.post("/report", async (req: Request, res: Response) => {
 
     if (reportType !== "profile" && reportType !== "payment" && reportType !== "sales") {
         return res.status(400).json({
-            error: 'only profile and payment reports can be generated',
+            error: 'only profile, sales and payment reports can be generated',
         })
     }
+
+    const normalizedFilters = sortObjectKeys(filters)
+    
+    const key = `${email}:${reportType}:${JSON.stringify(normalizedFilters)}`
+
+    const hashedKey = crypto.createHash("sha256").update(key).digest("hex")
 
     try {
         const job = await reportQueue.add("report-generation", {
@@ -45,6 +53,10 @@ app.post("/report", async (req: Request, res: Response) => {
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 })
+
+// instead of adding to the report queue, push record to db 
+// the queue gets the record details from the db
+
 
 // {
 //   "email": "user@example.com",
